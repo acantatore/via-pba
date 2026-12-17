@@ -89,3 +89,9 @@ h2{font-size:23px;margin:24px 0 15px}.paper h1{font-size:29px}.row{gap:10px}.lin
 .review{width:100%;border-top:1px solid var(--border);color:var(--green);padding:11px;font-size:15px}
 .review:hover{background:#e6f5f0}
 .restart{display:flex;justify-content:center;margin-top:12px}.restart button{min-height:44px;color:var(--gray)}
+
+.reset{width:100%;display:flex;justify-content:center}
+.reset button{color:#a33630;min-height:44px;padding:0 20px;border-radius:12px}
+.reset button:hover:not(:disabled){color:#84261f;background:#ffefef}
+.danger{background:#ae332a;color:white;border-radius:12px;padding:14px 22px}
+.danger:hover:not(:disabled){background:#84261f;color:white}

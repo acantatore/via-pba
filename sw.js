@@ -1,4 +1,4 @@
-const version='via-pba-v3'
+const version='via-pba-v4'
 const files=['./','./index.html','./via.css','./app.js','./banco.js','./192.png','./512.png','./costa.svg','./manifest.webmanifest']
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files))))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

@@ -22,7 +22,30 @@ const cities=[
 ['PBA general',P,['Confirmá el turno y los requisitos de tu municipio de domicilio.','Prepará DNI, certificados y comprobantes de pago solicitados.','Completá el curso de educación vial correspondiente a tu edad y clase.','Prepará el examen psicofísico, el teórico y el práctico con un vehículo B1.']],
 ['Avellaneda','https://www.mda.gob.ar/tramites/licencia-de-conducir/como-obtener-la-licencia-particular/',['Pedí turno en línea.','Llevá el DNI original con domicilio en Avellaneda y fotocopias de ambas caras.','Verificá tasas, antecedentes e infracciones antes del turno.','Participá de la charla obligatoria de seguridad vial y cumplí el curso que te corresponda.','Prepará las evaluaciones de salud, teoría y manejo.','Coordiná un auto B1 y un acompañante con DNI y licencia vigente para esa clase.'],'https://www.mda.gob.ar/tramites/licencia-de-conducir/tipos-de-tramites/'],
 ['Lanús','https://tramitesweb.lanus.gob.ar/tramites/183/licencia-de-conducir-principiantes',['Gestioná el turno y prepará DNI con domicilio en Lanús.','Consultá infracciones y verificá los sellados requeridos.','Completá el curso de primera licencia para B1.','Llevá el acta de compromiso y la declaración jurada de salud completas.','Prepará los exámenes clínico, visual, psicotécnico y teórico.','Para el práctico, coordiná un auto B1 con patente legible, seguro vigente, oblea y certificado de VTV cuando corresponda.'],'https://www.lanus.gob.ar/fichas/3574-licencias']]
-let db={city:0,checks:{},last:{},history:[]},active,timer,installer,page=0
+const emptyData=()=>({city:0,checks:{},last:{},history:[]})
+let db=emptyData(),active,timer,installer,page=0
+function confirmReset(){
+ pop('<h2>¿Resetear todo?</h2><p>Se borrarán el progreso de todos los temas, los errores, el historial, el simulacro en curso y las listas de trámites. El municipio volverá a PBA general.</p><p>Esto afecta a quienes usan Vía en este navegador. <b>No se puede deshacer.</b></p><div class="row">'+btn('Cancelar','modal.close()','muted')+btn('Resetear todo','resetAll()','danger')+'</div>')
+}
+function resetAll(){
+ try{localStorage.removeItem('via.b1.1')}
+ catch{
+  pop('<h2>No se pudo resetear</h2><p>Revisá los permisos de almacenamiento del navegador y volvé a intentarlo.</p>')
+  return
+ }
+ clearSession()
+}
+function clearSession(){
+ clearInterval(timer)
+ active=null
+ db=emptyData()
+ modal.close()
+ home()
+ main.insertAdjacentHTML('afterbegin','<aside role="status">Se borraron los datos de Vía. Ya podés empezar de cero.</aside>')
+}
+addEventListener('storage',e=>{
+ if(e.key==='via.b1.1' && e.newValue===null)clearSession()
+})
 try{Object.assign(db,JSON.parse(localStorage.getItem('via.b1.1')))}catch{}
 function save(){try{localStorage.setItem('via.b1.1',JSON.stringify(db))}catch{$('#status').textContent='Sin almacenamiento local'}}
 const city=()=>cities[db.city][0],err=()=>preguntas.filter(p=>db.last[p.id]===false),by=t=>preguntas.filter(p=>p.t===t),correct=ps=>ps.filter(p=>db.last[p.id]).length
