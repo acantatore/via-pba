@@ -48,7 +48,13 @@ addEventListener('storage',e=>{
 })
 try{Object.assign(db,JSON.parse(localStorage.getItem('via.b1.1')))}catch{}
 function save(){try{localStorage.setItem('via.b1.1',JSON.stringify(db))}catch{$('#status').textContent='Sin almacenamiento local'}}
-const city=()=>cities[db.city][0],err=()=>preguntas.filter(p=>db.last[p.id]===false),by=t=>preguntas.filter(p=>p.t===t),correct=ps=>ps.filter(p=>db.last[p.id]).length
+Object.assign(refs,{
+ S:['Señalización vial · Anexo L','https://www.argentina.gob.ar/normativa/recurso/30389/texactdto779-1995-anexoL/htm'],
+ R:['Decreto 779/95 · Anexo 1','https://www.argentina.gob.ar/normativa/recurso/30389/texactdto779-1995-anexo1/htm'],
+ C:['Código Civil y Comercial · art. 1754','https://www.argentina.gob.ar/normativa/nacional/235975/texto'],
+ L:['Licencias de Lanús',cities[2][1]],B:['Manual de Lanús · B',manualLanus],V:['Manuales de Avellaneda',webAv]
+})
+const city=()=>cities[db.city][0],err=()=>bank().filter(p=>db.last[p.id]===false),by=t=>bank().filter(p=>p.t===t),correct=ps=>ps.filter(p=>db.last[p.id]).length
 const link=([label,url])=>`<a target="_blank" rel="noopener" href="${url}">${label} ↗</a>`
 const cite=p=>link(refs[p.ref]||['Ley 24.449 · art. '+p.ref,refs.N[1]])
 const btn=(s,fn,cl='primary')=>`<button class="${cl}" onclick="${fn}">${s}</button>`
@@ -59,13 +65,13 @@ function show(html,n=0,top=true){
  if(top){main.focus({preventScroll:true});scrollTo(0,0)}
 }
 function pop(html){modal.innerHTML=btn('Cerrar ×','modal.close()','close')+html;modal.showModal()}
-function sources(){pop(`<h2>Fuentes y alcance</h2><p>Auto particular B1 · Revisión del 16/12/2026. Preguntas propias inspiradas en el material provincial. Las eliminatorias son una selección didáctica. La sede puede incluir preguntas a desarrollar.</p><p>Ante diferencias con cuestionarios antiguos, consultá la norma vigente. Verificá ordenanzas, señalización y requisitos en tu municipio.</p>${Object.values(refs).map(r=>'<p>'+link(r)+'</p>').join('')}`)}
+function sources(){pop(`<h2>Fuentes y alcance</h2><p>Auto particular B1 · Revisión del 16/12/2026. Preguntas propias basadas en material provincial y municipal. Las eliminatorias son una selección didáctica. La sede puede incluir preguntas a desarrollar.</p><p>Ante diferencias con cuestionarios antiguos, consultá la norma vigente. Verificá ordenanzas, señalización y requisitos en tu municipio.</p>${Object.values(refs).map(r=>'<p>'+link(r)+'</p>').join('')}`)}
 function changeCity(i){db.city=i;save();local()}
 function local(){
  const [name,url,items,extra]=cities[db.city]
  show(`<section class="paper"><small>PRIMERA LICENCIA · B1</small><h1>Tu trámite en ${name}</h1><p>Usá el selector superior para cambiar de municipio. La lista se guarda por separado. Practicás con el criterio provincial en los tres perfiles.</p>
  ${db.city===2?'<aside>Si llueve, Lanús informa que no toma el práctico. Confirmá la reprogramación con la sede.</aside>':''}
- <h3>Prepará el turno <span id="count"></span></h3>${items.map((x,i)=>`<label class="check"><input type="checkbox" onchange="check(${i},this.checked)" ${db.checks[name+i]?'checked':''}>${x}</label>`).join('')}
+ ${studyLink()}${manuals()}<h3>Prepará el turno <span id="count"></span></h3>${items.map((x,i)=>`<label class="check"><input type="checkbox" onchange="check(${i},this.checked)" ${db.checks[name+i]?'checked':''}>${x}</label>`).join('')}
  <p>Guía orientativa. Si sos menor, consultá también la autorización y documentación familiar. Revisá los requisitos completos antes de ir.</p><p>${link(['Trámite oficial',url])}　${extra?link([db.city===2?'Formularios':'Tipos de trámite',extra]):''}</p>${btn('Practicar ahora','learn()')}</section>`,3);check()
 }
 function check(i,v){if(i!=null){db.checks[city()+i]=v;save()}$('#count').textContent=document.querySelectorAll('.check :checked').length+' / '+cities[db.city][2].length}
@@ -74,11 +80,11 @@ function home(){
  const modes=[['book','Estudiar por tema','6 lecciones con ejemplos','learn()'],['bolt','Práctica rápida','10 preguntas con explicación','practice()'],['again','Repasar errores',err().length?err().length+' para volver a intentar':'Tus errores aparecerán acá','mistakes()']]
  show(`<section class="hero"><div><small>${ic('car')} AUTO PARTICULAR · B1</small><h1>Simulacro PBA</h1><p>Prepará el teórico de manejo de la<br>Provincia de Buenos Aires.</p><div class="facts">${ic('list')} 40 preguntas　${ic('time')} 120 min</div>${btn((db.exam?'Retomar simulacro':'Empezar simulacro')+ic('arrow'),'intro()')}</div></section>
  ${db.exam?restartControl():''}
- <h2>Elegí cómo practicar</h2><div class="grid">${modes.map(([k,title,sub,fn],i)=>btn(`<i class="c${i}">${ic(k)}</i><b>${title}</b><span>${sub}</span>${ic('arrow')}`,fn,'mode')).join('')}</div>
+ ${studyLink()}<h2>Elegí cómo practicar</h2><div class="grid">${modes.map(([k,title,sub,fn],i)=>btn(`<i class="c${i}">${ic(k)}</i><b>${title}</b><span>${sub}</span>${ic('arrow')}`,fn,'mode')).join('')}</div>
  <div class="row"><h2>Tu progreso</h2>${btn('Ver detalle '+ic('arrow'),'progress()','link')}</div>${summary()}
  <div class="row"><h2>Primera licencia · ${city()}</h2>${btn('Ver requisitos '+ic('arrow'),'local()','link')}</div>`)
 }
-function summary(){let n=correct(preguntas);return `<section class="box"><div class="row"><b>Preguntas acertadas</b><strong>${n} de ${preguntas.length}</strong></div>${meter(n,preguntas.length)}<span>${n?'Se cuenta tu última respuesta en cada pregunta.':'Empezá una práctica para registrar tu primer acierto.'}</span></section>`}
+function summary(){let n=correct(bank());return `<section class="box"><div class="row"><b>Preguntas acertadas · ${city()}</b><strong>${n} de ${bank().length}</strong></div>${meter(n,bank().length)}<span>${n?'Las preguntas compartidas entre municipios conservan tu última respuesta.':'Empezá una práctica para registrar tu primer acierto.'}</span></section>`}
 function topics(){
  return '<div class="grid">'+temas.map((name,t)=>{
   const ps=by(t), n=correct(ps)
@@ -98,10 +104,11 @@ function restartTopic(t){
  practice(ps)
 }
 function progress(){show(`<h1>Mi progreso</h1>${summary()}<h2>Por tema</h2>${topics()}<h2>Últimos simulacros</h2>${db.history.map(h=>`<div class="box row"><b>${h.date} · ${h.city}</b>${h.n}/40 · ${h.el}/5 eliminatorias <strong>${h.ok?'Aprobado':'No aprobado'}</strong></div>`).join('')||'<p>Todavía no completaste un simulacro.</p>'}${btn('Repasar errores','mistakes()')}<p>Los datos se guardan en este navegador.</p>`,2)}
-function learn(){show(`<h1>Aprender por tema</h1><p>Leé la regla, mirá un ejemplo y probá lo que aprendiste.</p>${topics()}<h2>Señales ilustradas</h2><div class="gallery">${by(0).filter(p=>p.img).map(p=>btn(sign(p.img)+p.options[0],'explain('+p.id+')','tile')).join('')}</div>`,1)}
+function learn(){show(`<h1>Aprender por tema</h1>${studyLink()}${manuals()}<p>Leé la regla, mirá un ejemplo y probá lo que aprendiste.</p>${topics()}<h2>Señales ilustradas</h2><div class="gallery">${by(0).filter(p=>p.img).map(p=>btn(sign(p.img)+p.options[0],'explain('+p.id+')','tile')).join('')}</div>`,1)}
 function explain(id){let p=preguntas[id];pop(sign(p.img)+'<h2>'+p.options[0]+'</h2><p>'+p.why+'</p>'+cite(p))}
 function lesson(t){let [title,rule,example]=lecciones[t];show(`<section class="paper">${btn('← Temas','learn()','link')}<h1>${temas[t]}</h1><h3>${title}</h3><p>${rule}</p>${t===0?sign('pare')+sign('ceda'):''}<aside><b>En la calle</b><br>${example}</aside>${btn('Practicar · '+by(t).length+' preguntas','practice(by('+t+'))')}</section>`,1)}
 function sign(k){
+ if(typeof k==='number')return lanusSign(k)
  const circle='<circle cx="50" cy="50" r="44" fill="white" stroke="#d82026" stroke-width="9"/>', slash='<path stroke="#d82026" stroke-width="8" d="M19 19l62 62"/>'
  const diamond='<path fill="#ffcb13" stroke="black" stroke-width="3" d="M50 3 97 50 50 97 3 50Z"/>'
  const label=(s,n=55,color='black')=>`<text x="50" y="51" dominant-baseline="central" text-anchor="middle" font-family="Arial" font-size="${n}" font-weight="900" fill="${color}">${s}</text>`
@@ -115,9 +122,10 @@ function shuffle(xs){
 }
 function intro(){
  if(db.exam){active=db.exam;render();return}
- pop(`<h2>Simulacro · ${city()}</h2><p>40 preguntas de opción múltiple. Tenés hasta 2 horas. El reloj sigue si salís y podés retomar en este navegador.</p><aside>Necesitás al menos <b>30 aciertos</b> y acertar las <b>5 eliminatorias</b>. Las vas a conocer al finalizar.</aside><p>Podés volver atrás y cambiar tus respuestas. Las que dejes en blanco cuentan como errores. Usamos preguntas propias y el criterio provincial.</p>${btn('Iniciar examen','exam()')}`)
+ pop(`<h2>Simulacro · ${city()}</h2><p>${db.city===2?'Selección de práctica de Lanús con 16 generales, 10 específicas y 14 señales. La distribución es orientativa. ':''}40 preguntas de opción múltiple. Tenés hasta 2 horas. El reloj sigue si salís y podés retomar en este navegador.</p><aside>Necesitás al menos <b>30 aciertos</b> y acertar las <b>5 eliminatorias</b>. Las vas a conocer al finalizar.</aside><p>Podés volver atrás y cambiar tus respuestas. Las que dejes en blanco cuentan como errores. Usamos preguntas propias y el criterio provincial.</p>${btn('Iniciar examen','exam()')}`)
 }
 function makeExam(){
+ if(db.city===2)return examenLanus()
  const critical=shuffle(temas.map((_,t)=>shuffle(by(t).filter(p=>p.critical))[0])).slice(0,5)
  const ids=critical.map(p=>p.id)
  for(let t=0;t<6;t++){
@@ -144,7 +152,7 @@ function restartExam(){
  exam()
 }
 function exam(){modal.close();start(makeExam())}
-function practice(ps){start({ids:(ps?shuffle(ps):shuffle(preguntas).sort((a,b)=>Number(!!db.last[a.id])-Number(!!db.last[b.id])).slice(0,10)).map(p=>p.id)})}
+function practice(ps){start({ids:(ps?shuffle(ps):shuffle(bank()).sort((a,b)=>Number(!!db.last[a.id])-Number(!!db.last[b.id])).slice(0,10)).map(p=>p.id)})}
 function mistakes(){err().length?practice(err()):pop('<h2>Sin errores pendientes</h2><p>Las preguntas que falles se guardan acá hasta que las aciertes.</p>'+btn('Práctica rápida','modal.close();practice()'))}
 function tick(){
  let left=Math.ceil((active.deadline-Date.now())/1000)
@@ -156,7 +164,7 @@ function render(top=true){
  show(`<section class="paper">
  <div class="row">${btn(deadline?'Guardar y salir':'Salir','home()','link')}<b id="clock">${deadline?'':temas[p.t]}</b></div>
  <h3>${deadline?'Simulacro · '+city:'Práctica'} · ${i+1} de ${ids.length}</h3>${meter(Object.keys(a).length,ids.length)}
- ${sign(p.img)}<h2>${p.q}</h2>
+ ${!deadline&&db.city===2?questionNumber(p):''}${sign(p.img)}<h2>${p.q}</h2>
  ${orders[i].map((v,j)=>`<button class="option ${done?(v===0?'good':v===a[i]?'bad':''):v===a[i]?'chosen':''}" aria-pressed="${v===a[i]}" onclick="answer(${v})" ${done?'disabled':''}><b>${'ABC'[j]}</b>${p.options[v]}</button>`).join('')}
  ${done?`<aside role="status"><b>${a[i]===0?'¡Bien!':'La correcta es «'+p.options[0]+'»'}</b><p>${p.why}</p>${cite(p)}</aside>`:''}
  <div class="row actions">${deadline?btn('Revisar / entregar','mapExam()','link'):''}
@@ -178,8 +186,9 @@ function mapExam(){
  let {ids,a}=active
  pop(`<h2>Revisá tus respuestas</h2><p>Quedan ${ids.length-Object.keys(a).length} sin responder. Tocá un número para volver. Las verdes ya tienen respuesta.</p><div class="numbers">${ids.map((id,i)=>btn(i+1,'modal.close();active.i='+i+';render()',a[i]!=null?'good':'muted')).join('')}</div>${btn('Entregar examen','modal.close();finish()')}`)
 }
-function grade({ids,a}){
- let wrong=ids.filter((id,i)=>a[i]!==0),n=ids.length-wrong.length,el=5-wrong.filter(id=>preguntas[id].critical).length
+function essential(x,id){return x.eliminatorias?x.eliminatorias.includes(id):preguntas[id].critical}
+function grade({ids,a,eliminatorias}){
+ let wrong=ids.filter((id,i)=>a[i]!==0),n=ids.length-wrong.length,el=5-wrong.filter(id=>essential({eliminatorias},id)).length
  return {n,el,ok:n>=30&&el===5,wrong}
 }
 function finish(timeout=false){
@@ -197,7 +206,7 @@ function finish(timeout=false){
  <div class="row">${wrong.length?btn('Reintentar errores','practice(['+wrong+'].map(id=>preguntas[id]))'):''}${btn('Inicio','home()','muted')}</div>
  <h2>Corrección</h2>${[...wrong,...ids.filter(id=>!wrong.includes(id))].map(id=>{
  let p=preguntas[id],i=ids.indexOf(id),bad=a[i]!==0
- return `<details ${bad?'open':''}><summary>${bad?'✗':'✓'} ${i+1}. ${p.q} ${deadline&&p.critical?' · Eliminatoria':''}</summary>${sign(p.img)}${bad?'<p>Tu respuesta — '+(p.options[a[i]]||'En blanco')+'</p>':''}<strong>${p.options[0]}</strong><p>${p.why}</p>${cite(p)}</details>`
+ return `<details ${bad?'open':''}><summary>${bad?'✗':'✓'} ${i+1}. ${p.q} ${deadline&&essential(active,id)?' · Eliminatoria':''}</summary>${active.eliminatorias?questionNumber(p):''}${sign(p.img)}${bad?'<p>Tu respuesta — '+(p.options[a[i]]||'En blanco')+'</p>':''}<strong>${p.options[0]}</strong><p>${p.why}</p>${cite(p)}</details>`
  }).join('')}</section>`,2)
 }
 function install(){if(installer){installer.prompt();installer=null;return}

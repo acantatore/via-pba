@@ -95,3 +95,12 @@ h2{font-size:23px;margin:24px 0 15px}.paper h1{font-size:29px}.row{gap:10px}.lin
 .reset button:hover:not(:disabled){color:#84261f;background:#ffefef}
 .danger{background:#ae332a;color:white;border-radius:12px;padding:14px 22px}
 .danger:hover:not(:disabled){background:#84261f;color:white}
+
+.resources{display:grid;gap:10px;margin:14px 0}
+.hero+.box,.restart+.box,.guide{margin-top:16px}
+.guide details{padding:21px 0}
+.guide details:first-child{border-top:0}
+.guide .check{cursor:pointer}
+.guide button{margin-top:12px}
+.paper small{margin-top:15px}
+svg[role]{overflow:hidden}
