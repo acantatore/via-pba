@@ -82,3 +82,9 @@ h2{font-size:23px;margin:24px 0 15px}.paper h1{font-size:29px}.row{gap:10px}.lin
 }
 @media(max-width:540px){nav svg[aria-hidden]{display:none}.hero{background-size:119% auto}.hero>div{padding:23px 19px 35vw;background:linear-gradient(#dff4fa 51%,transparent 70%)}.hero h1{font-size:clamp(29px,9vw,40px)}.brand{font-size:28px}.brand img{width:33px}.gallery{grid-template-columns:1fr 1fr}.tile{padding:10px}.paper p,aside{font-size:16px}.actions button{padding:10px;font-size:14px}.mode>svg{right:13px}.numbers{grid-template-columns:repeat(5,1fr)}.facts{font-size:14px}.place{padding:7px 10px}.paper h2{font-size:22px}}
 
+.topic{background:white;border:1px solid var(--border);border-radius:19px;display:flex;flex-direction:column;overflow:hidden}
+.topic .mode{width:100%;flex:1;border:0;box-shadow:none;padding-bottom:6px}
+.topic .mode:hover{transform:none;background:#f7fbfa}
+.topic button:focus-visible{outline-offset:-4px}
+.review{width:100%;border-top:1px solid var(--border);color:var(--green);padding:11px;font-size:15px}
+.review:hover{background:#e6f5f0}

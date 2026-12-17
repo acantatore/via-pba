@@ -55,7 +55,24 @@ function home(){
  <div class="row"><h2>Primera licencia · ${city()}</h2>${btn('Ver requisitos '+ic('arrow'),'local()','link')}</div>`)
 }
 function summary(){let n=correct(preguntas);return `<section class="box"><div class="row"><b>Preguntas acertadas</b><strong>${n} de ${preguntas.length}</strong></div>${meter(n,preguntas.length)}<span>${n?'Se cuenta tu última respuesta en cada pregunta.':'Empezá una práctica para registrar tu primer acierto.'}</span></section>`}
-function topics(){return `<div class="grid">${temas.map((s,t)=>btn(`<i class="c${t%3}">${ic(['sign','cross','speed','safe','car','id'][t])}</i><b>${s}</b><span>${correct(by(t))} de ${by(t).length} acertadas</span>${meter(correct(by(t)),by(t).length)}${ic('arrow')}`,'lesson('+t+')','mode')).join('')}</div>`}
+function topics(){
+ return '<div class="grid">'+temas.map((name,t)=>{
+  const ps=by(t), n=correct(ps)
+  const label='<i class="c'+t%3+'">'+ic(['sign','cross','speed','safe','car','id'][t])+'</i><b>'+name+'</b><span>'+n+' de '+ps.length+' acertadas</span>'+meter(n,ps.length)+ic('arrow')
+  return '<article class="topic">'+btn(label,'lesson('+t+')','mode')+'<button class="review" aria-label="Repasar '+name+'" onclick="reviewTopic('+t+')">'+ic('again')+'Repasar</button></article>'
+ }).join('')+'</div>'
+}
+function reviewTopic(t){
+ if(!by(t).some(p=>p.id in db.last))return practice(by(t))
+ pop('<h2>¿Repasar desde cero?</h2><p>Vas a borrar los aciertos y errores de <b>'+temas[t]+'</b> y volver a practicar las '+by(t).length+' preguntas. Los demás temas y tus simulacros se conservan.</p><div class="row">'+btn('Cancelar','modal.close()','muted')+btn('Empezar de cero','restartTopic('+t+')')+'</div>')
+}
+function restartTopic(t){
+ modal.close()
+ const ps=by(t)
+ for(const p of ps)delete db.last[p.id]
+ save()
+ practice(ps)
+}
 function progress(){show(`<h1>Mi progreso</h1>${summary()}<h2>Por tema</h2>${topics()}<h2>Últimos simulacros</h2>${db.history.map(h=>`<div class="box row"><b>${h.date} · ${h.city}</b>${h.n}/40 · ${h.el}/5 eliminatorias <strong>${h.ok?'Aprobado':'No aprobado'}</strong></div>`).join('')||'<p>Todavía no completaste un simulacro.</p>'}${btn('Repasar errores','mistakes()')}<p>Los datos se guardan en este navegador.</p>`,2)}
 function learn(){show(`<h1>Aprender por tema</h1><p>Leé la regla, mirá un ejemplo y probá lo que aprendiste.</p>${topics()}<h2>Señales ilustradas</h2><div class="gallery">${by(0).filter(p=>p.img).map(p=>btn(sign(p.img)+p.options[0],'explain('+p.id+')','tile')).join('')}</div>`,1)}
 function explain(id){let p=preguntas[id];pop(sign(p.img)+'<h2>'+p.options[0]+'</h2><p>'+p.why+'</p>'+cite(p))}
