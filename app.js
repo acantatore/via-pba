@@ -50,6 +50,7 @@ const meter=(a,b)=>`<div class="meter"><div style="width:${a/b*100}%"></div></di
 function home(){
  const modes=[['book','Estudiar por tema','6 lecciones con ejemplos','learn()'],['bolt','Práctica rápida','10 preguntas con explicación','practice()'],['again','Repasar errores',err().length?err().length+' para volver a intentar':'Tus errores aparecerán acá','mistakes()']]
  show(`<section class="hero"><div><small>${ic('car')} AUTO PARTICULAR · B1</small><h1>Simulacro PBA</h1><p>Prepará el teórico de manejo de la<br>Provincia de Buenos Aires.</p><div class="facts">${ic('list')} 40 preguntas　${ic('time')} 120 min</div>${btn((db.exam?'Retomar simulacro':'Empezar simulacro')+ic('arrow'),'intro()')}</div></section>
+ ${db.exam?restartControl():''}
  <h2>Elegí cómo practicar</h2><div class="grid">${modes.map(([k,title,sub,fn],i)=>btn(`<i class="c${i}">${ic(k)}</i><b>${title}</b><span>${sub}</span>${ic('arrow')}`,fn,'mode')).join('')}</div>
  <div class="row"><h2>Tu progreso</h2>${btn('Ver detalle '+ic('arrow'),'progress()','link')}</div>${summary()}
  <div class="row"><h2>Primera licencia · ${city()}</h2>${btn('Ver requisitos '+ic('arrow'),'local()','link')}</div>`)
@@ -107,6 +108,18 @@ function start(x){
  if(x.deadline){db.exam=active;save()}
  render()
 }
+function restartControl(){
+ return '<div class="restart">'+btn(ic('again')+'Reiniciar simulacro','confirmRestart()','link')+'</div>'
+}
+function confirmRestart(){
+ if(!db.exam)return
+ if(Date.now()>=db.exam.deadline){intro();return}
+ pop('<h2>¿Reiniciar simulacro?</h2><p>Se descartarán las respuestas del intento actual sin registrar un resultado. Empezás con otra selección de 40 preguntas y 2 horas completas.</p><p>Tu historial y el progreso por tema se conservan.</p><div class="row">'+btn('Cancelar','modal.close()','muted')+btn('Reiniciar simulacro','restartExam()')+'</div>')
+}
+function restartExam(){
+ if(!db.exam||Date.now()>=db.exam.deadline){modal.close();intro();return}
+ exam()
+}
 function exam(){modal.close();start(makeExam())}
 function practice(ps){start({ids:(ps?shuffle(ps):shuffle(preguntas).sort((a,b)=>Number(!!db.last[a.id])-Number(!!db.last[b.id])).slice(0,10)).map(p=>p.id)})}
 function mistakes(){err().length?practice(err()):pop('<h2>Sin errores pendientes</h2><p>Las preguntas que falles se guardan acá hasta que las aciertes.</p>'+btn('Práctica rápida','modal.close();practice()'))}
@@ -125,7 +138,8 @@ function render(top=true){
  ${done?`<aside role="status"><b>${a[i]===0?'¡Bien!':'La correcta es «'+p.options[0]+'»'}</b><p>${p.why}</p>${cite(p)}</aside>`:''}
  <div class="row actions">${deadline?btn('Revisar / entregar','mapExam()','link'):''}
  ${i?btn('Anterior','move(-1)','muted'):''}
- ${done||deadline?btn(last?(deadline?'Revisar':'Resultado'):'Siguiente →',last?(deadline?'mapExam()':'finish()'):'move(1)'):''}</div></section>`,4,top)
+ ${done||deadline?btn(last?(deadline?'Revisar':'Resultado'):'Siguiente →',last?(deadline?'mapExam()':'finish()'):'move(1)'):''}</div>
+ ${deadline?restartControl():''}</section>`,4,top)
  if(deadline&&!tick())timer=setInterval(tick,500)
 }
 function answer(v){
